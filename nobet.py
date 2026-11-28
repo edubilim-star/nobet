@@ -2221,7 +2221,7 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
                 bitis_tarihi = baslangic_tarihi + datetime.timedelta(days=4)
                 hafta_adi = st.text_input("Nöbet Dönem Adı (Otomatik Gelir)", key="schedule_period_name")
             prioritize_double_days = st.checkbox(
-                "Çift günlerini seç",
+                "Öncelikli çift günleri seç",
                 key="prioritize_double_days",
                 help="Açıkken seçtiğiniz günlerde, uygun olduğu ölçüde çift nöbetler önce değerlendirilir.",
             )
@@ -3176,7 +3176,7 @@ elif main_menu == "👥 Öğretmen Yönetimi":
                     degisiklik_var = True
 
                 yeni_cift = st.checkbox(
-                    "Çift Nöbet", value=t_data["Haftada 2 Nöbet İstiyor"],
+                    "Zorunlu Çift Nöbet", value=t_data["Haftada 2 Nöbet İstiyor"],
                     key=f"cift_{teacher_name}"
                 )
                 if yeni_cift != t_data["Haftada 2 Nöbet İstiyor"]:
@@ -3324,8 +3324,8 @@ elif main_menu == "📍 Nöbet Yerleri ve Kontenjan":
 
 # ================= 4. SEKME: OKUL, TATİL VE AYARLAR =================
 elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
-    with st.container(border=True):
-        st.header("Okul, Yönetici ve Tatil Günü Ayarları")
+    with st.expander("Okul, Yönetici, Çizelge Notu", expanded=False):
+        st.caption("Çizelgenin başlığında ve altında görünen okul adı, müdür adı ve not metni.")
         okul_adi_input = st.text_input("Okul Adı", value=st.session_state.school_info["okul_adi"])
         mudur_adi_input = st.text_input("Okul Müdürü Ad Soyad", value=st.session_state.school_info["mudur_adi"])
         not_metni_input = st.text_area("Çizelge Altı Notu (Açıklama Metni)", value=st.session_state.school_info["not_metni"], height=100)
@@ -3337,8 +3337,8 @@ elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
             save_app_data()
             st.success("Okul bilgileri güncellendi!")
 
-        st.markdown("---")
-        st.subheader("📅 Okulun Tatil Olduğu Günler (Takvimden Seçim)")
+    with st.expander("📅 Okulun Tatil Olduğu Günler (Takvimden Seçim)", expanded=False):
+        st.caption("Tatil günleri çizelgede “TATİL” olarak gösterilir ve o güne nöbet yazılmaz.")
     
         holiday_date = st.date_input("Tatil tarihini takvimden seçin", value=None, key="holiday_date_picker")
         holiday_note = st.text_input("Tatil açıklaması (isteğe bağlı)", key="holiday_note_input", placeholder="Örn. Resmî tatil")
@@ -3382,8 +3382,7 @@ elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
         else:
             st.info("Henüz tatil günü eklenmedi.")
 
-        st.markdown("---")
-        st.subheader("🩺 Öğretmen İzin / Rapor Günleri")
+    with st.expander("🩺 Öğretmen İzin / Rapor Günleri", expanded=False):
         st.caption("Seçilen öğretmene yalnızca girdiğiniz tarihte nöbet verilmez; diğer günlerde normal şekilde nöbet alabilir.")
         if "_leave_msg" in st.session_state:
             st.success(st.session_state.pop("_leave_msg"))
@@ -3476,8 +3475,8 @@ elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
         else:
             st.info("Henüz izin/rapor kaydı eklenmedi.")
 
-        st.markdown("---")
-        st.subheader("Müdür Yardımcıları Listesi")
+    with st.expander("Müdür Yardımcıları Listesi", expanded=False):
+        st.caption("Çizelgedeki Müdür Yrd. sütununda görevlendirilecek kişiler.")
         my_input = st.text_input("Yeni Müdür Yardımcısı Ekle", key="yeni_my_input")
         if st.button("Müdür Yardımcısı Ekle", key="btn_my_ekle"):
             if my_input and my_input not in st.session_state.mudur_yardimcilari:
@@ -3496,7 +3495,7 @@ elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
                     save_app_data()
                     st.rerun()
 
-        st.subheader("Günlük müdür yardımcısı nöbet sayısı")
+    with st.expander("Günlük müdür yardımcısı nöbet sayısı", expanded=False):
         st.caption("Aynı müdür yardımcısı mümkün olduğunca arka arkaya günlerde görevlendirilmez; dağıtım önceki haftanın sırasını izler.")
         count_cols = st.columns(2)
         for day_index, day in enumerate(WEEKDAYS):
