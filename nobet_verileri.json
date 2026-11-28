@@ -542,7 +542,13 @@
     }
   ],
   "holidays": [],
-  "teacher_leaves": [],
+  "teacher_leaves": [
+    {
+      "Öğretmen": "İBRAHİM KILIÇ",
+      "Tarih": "2026-11-26T00:00:00.000",
+      "Tür": "İzinli"
+    }
+  ],
   "mudur_yardimcilari": [
     "AYŞENUR AKBOĞA"
   ],
