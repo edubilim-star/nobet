@@ -216,7 +216,9 @@
     {
       "Ad Soyad": "RABİA ŞAHİN BAKRAKTAR",
       "Sabit Yer": "ANASINIFI KAPI",
-      "Hariç Tutulan Bölümler": [],
+      "Hariç Tutulan Bölümler": [
+        "GİRİŞ"
+      ],
       "İzinli Günler": [],
       "Haftada 2 Nöbet İstiyor": false,
       "Okul Bölümü": "ANASINIFI KAPI"
@@ -224,7 +226,9 @@
     {
       "Ad Soyad": "EBRU BAĞCI",
       "Sabit Yer": "ANASINIFI KAPI",
-      "Hariç Tutulan Bölümler": [],
+      "Hariç Tutulan Bölümler": [
+        "GİRİŞ"
+      ],
       "İzinli Günler": [],
       "Haftada 2 Nöbet İstiyor": false,
       "Okul Bölümü": "ANASINIFI KAPI"
@@ -310,7 +314,9 @@
     {
       "Ad Soyad": "MERVE ÜLKER KÖKEN",
       "Sabit Yer": "ANASINIFI KAPI",
-      "Hariç Tutulan Bölümler": [],
+      "Hariç Tutulan Bölümler": [
+        "GİRİŞ"
+      ],
       "İzinli Günler": [],
       "Haftada 2 Nöbet İstiyor": false,
       "Okul Bölümü": "ANASINIFI KAPI"
@@ -318,7 +324,9 @@
     {
       "Ad Soyad": "AYŞEGÜL SEVİM BOZOĞLU",
       "Sabit Yer": "ANASINIFI KAPI",
-      "Hariç Tutulan Bölümler": [],
+      "Hariç Tutulan Bölümler": [
+        "GİRİŞ"
+      ],
       "İzinli Günler": [],
       "Haftada 2 Nöbet İstiyor": false,
       "Okul Bölümü": "ANASINIFI KAPI"
