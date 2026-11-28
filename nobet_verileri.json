@@ -6300,25 +6300,25 @@
   ],
   "current_schedule": [
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "BEYZA NUR ÇAĞLAR SEZGİN",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "PAZARTESİ",
-      "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "AYŞE ZORKOL",
+      "Öğretmen": "İBRAHİM KILIÇ",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "PAZARTESİ",
+      "Bölüm/Yer": "BAHÇE",
+      "Öğretmen": "EMEL KAYABAŞI",
+      "Çift Nöbetçi mi": false,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "GİRİŞ",
@@ -6327,34 +6327,34 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "1.KAT",
-      "Öğretmen": "HATİCE BETÜL TURAN",
+      "Öğretmen": "MELİKE ÖDEN",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "PAZARTESİ",
-      "Bölüm/Yer": "2.KAT",
-      "Öğretmen": "AYSEL GÜL",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "3.KAT",
-      "Öğretmen": "MELİSA GÜVENÇ",
+      "Öğretmen": "ŞULE YÜKSELAY",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "PAZARTESİ",
+      "Bölüm/Yer": "ANASINIFI KAPI",
+      "Öğretmen": "AYŞEGÜL SEVİM BOZOĞLU",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6363,16 +6363,16 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "EK BİNA 1.KAT",
-      "Öğretmen": "KÜBRA EVREN",
+      "Öğretmen": "BERNA ÜLKER",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PAZARTESİ",
       "Bölüm/Yer": "EK BİNA 2.KAT",
@@ -6381,52 +6381,52 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "KÜBRA CEMİLE YILDIRIM",
-      "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "SALI",
-      "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "BERNA ÜLKER",
-      "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "SALI",
-      "Bölüm/Yer": "1.KAT",
       "Öğretmen": "AYŞEGÜL SÜER",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
-      "Bölüm/Yer": "2.KAT",
-      "Öğretmen": "MERVE AYDEMİR KESİKBAŞ",
+      "Bölüm/Yer": "BAHÇE",
+      "Öğretmen": "ÖZGÜR ESER",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
-      "Bölüm/Yer": "3.KAT",
+      "Bölüm/Yer": "1.KAT",
       "Öğretmen": "SEHER TAŞ",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "SALI",
+      "Bölüm/Yer": "2.KAT",
+      "Öğretmen": "KÜBRA CEMİLE YILDIRIM",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "SALI",
+      "Bölüm/Yer": "3.KAT",
+      "Öğretmen": "AYSEL GÜL",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6435,7 +6435,7 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6444,61 +6444,79 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "EK BİNA 1.KAT",
-      "Öğretmen": "FERİDE ÖZDEMİR",
+      "Öğretmen": "MELİSA GÜVENÇ",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "EK BİNA 2.KAT",
-      "Öğretmen": "NİHAL GÖKSU",
+      "Öğretmen": "MERVE AYDEMİR KESİKBAŞ",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "ÖZGÜR ESER",
+      "Öğretmen": "HATİCE BETÜL TURAN",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "ÇARŞAMBA",
+      "Bölüm/Yer": "BAHÇE",
+      "Öğretmen": "AYŞE ZORKOL",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "1.KAT",
-      "Öğretmen": "EMEL KAYABAŞI",
-      "Çift Nöbetçi mi": false,
+      "Öğretmen": "MELİKE ÖDEN",
+      "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "2.KAT",
-      "Öğretmen": "FATMA ÖZMEN",
+      "Öğretmen": "BEYZA NUR ÇAĞLAR SEZGİN",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "3.KAT",
-      "Öğretmen": "MELİKE ÖDEN",
+      "Öğretmen": "ESMANUR SEZER",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "ÇARŞAMBA",
+      "Bölüm/Yer": "ANASINIFI KAPI",
+      "Öğretmen": "AYŞEGÜL SEVİM BOZOĞLU",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6507,16 +6525,16 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "EK BİNA 1.KAT",
-      "Öğretmen": "DİLARA SAVAŞKAN",
+      "Öğretmen": "NİHAL GÖKSU",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "ÇARŞAMBA",
       "Bölüm/Yer": "EK BİNA 2.KAT",
@@ -6525,52 +6543,52 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "HATİCE BETÜL TURAN",
+      "Öğretmen": "KÜBRA CEMİLE YILDIRIM",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "BAHÇE",
+      "Öğretmen": "MELİSA GÜVENÇ",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "PERŞEMBE",
+      "Bölüm/Yer": "1.KAT",
+      "Öğretmen": "MERVE AYDEMİR KESİKBAŞ",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "PERŞEMBE",
+      "Bölüm/Yer": "2.KAT",
+      "Öğretmen": "KÜBRA EVREN",
+      "Çift Nöbetçi mi": false,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "PERŞEMBE",
+      "Bölüm/Yer": "3.KAT",
       "Öğretmen": "ALEV AYÇA AÇIKEL",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "PERŞEMBE",
-      "Bölüm/Yer": "1.KAT",
-      "Öğretmen": "ŞULE YÜKSELAY",
-      "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "PERŞEMBE",
-      "Bölüm/Yer": "2.KAT",
-      "Öğretmen": "İBRAHİM KILIÇ",
-      "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "PERŞEMBE",
-      "Bölüm/Yer": "3.KAT",
-      "Öğretmen": "ÖZGE KEPENEK",
-      "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6579,7 +6597,7 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6588,34 +6606,34 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "EK BİNA 1.KAT",
-      "Öğretmen": "ESMANUR SEZER",
+      "Öğretmen": "HATİCE BİRER OKAY",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "EK BİNA 2.KAT",
       "Öğretmen": "FERİDE ÖZDEMİR",
-      "Çift Nöbetçi mi": true,
+      "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "CUMA",
       "Bölüm/Yer": "BAHÇE",
-      "Öğretmen": "MERVE AYDEMİR KESİKBAŞ",
+      "Öğretmen": "BERNA ÜLKER",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "CUMA",
       "Bölüm/Yer": "BAHÇE",
@@ -6624,34 +6642,43 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "CUMA",
       "Bölüm/Yer": "1.KAT",
-      "Öğretmen": "BEYZA NUR ÇAĞLAR SEZGİN",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "CUMA",
-      "Bölüm/Yer": "2.KAT",
-      "Öğretmen": "KÜBRA EVREN",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
-      "Tarih": null,
-      "Gün": "CUMA",
-      "Bölüm/Yer": "3.KAT",
-      "Öğretmen": "HATİCE BİRER OKAY",
+      "Öğretmen": "ÖZGE KEPENEK",
       "Çift Nöbetçi mi": false,
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "CUMA",
+      "Bölüm/Yer": "2.KAT",
+      "Öğretmen": "HATİCE BETÜL TURAN",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "CUMA",
+      "Bölüm/Yer": "3.KAT",
+      "Öğretmen": "DİLARA SAVAŞKAN",
+      "Çift Nöbetçi mi": false,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "CUMA",
+      "Bölüm/Yer": "ANASINIFI KAPI",
+      "Öğretmen": "AYŞEGÜL SEVİM BOZOĞLU",
+      "Çift Nöbetçi mi": true,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "CUMA",
       "Bölüm/Yer": "ANASINIFI KAPI",
@@ -6660,11 +6687,20 @@
       "Kaynak": "Eski Liste"
     },
     {
-      "Tarih/Hafta": "12-16 EKİM NÖBET ",
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
+      "Tarih": null,
+      "Gün": "CUMA",
+      "Bölüm/Yer": "EK BİNA 1.KAT",
+      "Öğretmen": "FATMA ÖZMEN",
+      "Çift Nöbetçi mi": false,
+      "Kaynak": "Eski Liste"
+    },
+    {
+      "Tarih/Hafta": "28 EYLÜL-2 EKİM NÖBET",
       "Tarih": null,
       "Gün": "CUMA",
       "Bölüm/Yer": "EK BİNA 2.KAT",
-      "Öğretmen": "NİHAL GÖKSU",
+      "Öğretmen": "ÖZGÜR ESER",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     }
