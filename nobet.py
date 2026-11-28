@@ -121,6 +121,23 @@ def is_holiday(frame, day):
     frame = normalized_holidays(frame)
     return frame[frame["Tarih"] == day]
 
+LEAVE_COLUMNS = ["Öğretmen", "Tarih", "Tür"]
+
+if "teacher_leaves" not in st.session_state:
+    st.session_state.teacher_leaves = pd.DataFrame(columns=LEAVE_COLUMNS)
+
+def normalized_leaves(frame):
+    """Öğretmen izin/rapor kayıtlarını temizler: geçerli tarih, boş olmayan ad, tekrar yok."""
+    if frame is None or frame.empty:
+        return pd.DataFrame(columns=LEAVE_COLUMNS)
+    result = frame.reindex(columns=LEAVE_COLUMNS).copy()
+    result["Tarih"] = pd.to_datetime(result["Tarih"], errors="coerce").dt.date
+    result["Öğretmen"] = result["Öğretmen"].fillna("").astype(str).str.strip()
+    result["Tür"] = result["Tür"].fillna("İzinli").astype(str).str.strip()
+    result = result[(result["Öğretmen"] != "") & result["Tarih"].notna()]
+    result = result.drop_duplicates(subset=["Öğretmen", "Tarih"], keep="last")
+    return result.sort_values(["Tarih", "Öğretmen"]).reset_index(drop=True)
+
 if "mudur_yardimcilari" not in st.session_state:
     st.session_state.mudur_yardimcilari = ["AYŞENUR AKBOĞA"]
 
@@ -254,6 +271,7 @@ def save_app_data():
         "excel_headings": st.session_state.excel_headings,
         "teachers_dict_list": st.session_state.teachers_dict_list,
         "holidays": _records_for_json(st.session_state.holidays),
+        "teacher_leaves": _records_for_json(st.session_state.teacher_leaves),
         "mudur_yardimcilari": st.session_state.mudur_yardimcilari,
         "mudur_yardimcisi_sayilari": st.session_state.mudur_yardimcisi_sayilari,
         "mudur_yardimcisi_gecmisi": st.session_state.mudur_yardimcisi_gecmisi,
@@ -358,6 +376,8 @@ if not st.session_state.get("_persistence_loaded", False):
         st.session_state.excel_headings = saved_data["excel_headings"]
     if "holidays" in saved_data:
         st.session_state.holidays = normalized_holidays(pd.DataFrame(saved_data["holidays"]))
+    if "teacher_leaves" in saved_data:
+        st.session_state.teacher_leaves = normalized_leaves(pd.DataFrame(saved_data["teacher_leaves"]))
     if "history" in saved_data:
         st.session_state.history = _frame_from_records(
             saved_data["history"], ["Tarih/Hafta", "Tarih", "Gün", "Bölüm/Yer", "Öğretmen", "Çift Nöbetçi mi", "Kaynak"]
@@ -2291,9 +2311,18 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
         teacher_by_name = {t["Ad Soyad"]: t for t in teachers_list}
         teacher_names = list(teacher_by_name)
 
+        leave_frame = normalized_leaves(st.session_state.teacher_leaves)
+        leave_lookup = {
+            (str(row["Öğretmen"]).strip().casefold(), row["Tarih"])
+            for _, row in leave_frame.iterrows()
+        }
+
         def eligible(name, slot):
             info = teacher_by_name[name]
             gun, bolge = slot
+            slot_date = baslangic_tarihi + datetime.timedelta(days=gunler.index(gun))
+            if (str(name).strip().casefold(), slot_date) in leave_lookup:
+                return False  # O tarihte izinli/raporlu: yalnızca o güne nöbet verilmez
             izinler = {str(x).strip().casefold() for x in info["İzinli Günler"]}
             haricler = {str(x).strip().casefold() for x in info["Hariç Tutulan Bölümler"]}
             return (
@@ -2306,6 +2335,27 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
             [name for name in teacher_names if eligible(name, slot)]
             for slot in slots
         ]
+        # İzin/rapor yüzünden adayı kalmayan görevler (örn. sabit yerli öğretmen raporlu) çizelgenin
+        # tamamını durdurmasın: o görev boş bırakılır ve kullanıcıya bildirilir.
+        leave_unfilled = []
+        if leave_lookup:
+            kept_slots, kept_candidates = [], []
+            for slot, candidates in zip(slots, slot_candidates):
+                if not candidates:
+                    slot_date = baslangic_tarihi + datetime.timedelta(days=gunler.index(slot[0]))
+                    on_leave = [
+                        n for n in teacher_names
+                        if (str(n).strip().casefold(), slot_date) in leave_lookup
+                        and teacher_by_name[n]["Sabit Yer"] in ("Yok", slot[1])
+                        and slot[1].casefold() not in {str(x).strip().casefold() for x in teacher_by_name[n]["Hariç Tutulan Bölümler"]}
+                        and slot[0].casefold() not in {str(x).strip().casefold() for x in teacher_by_name[n]["İzinli Günler"]}
+                    ]
+                    if on_leave:
+                        leave_unfilled.append((slot, on_leave))
+                        continue
+                kept_slots.append(slot)
+                kept_candidates.append(candidates)
+            slots, slot_candidates = kept_slots, kept_candidates
         double_day_rank = {
             day: index for index, day in enumerate(double_day_priority)
         } if prioritize_double_days else {}
@@ -2526,6 +2576,12 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
             )
         else:
             st.info("Tüm kurallar eksiksiz uygulandı (esnetilen kural yok).")
+        if leave_unfilled:
+            st.warning(
+                "İzin/rapor nedeniyle şu nöbet görevlerine uygun başka öğretmen bulunamadı, bu yerler boş bırakıldı: "
+                + "; ".join(f"{slot[0]} / {slot[1]} ({', '.join(names)} izinli)" for slot, names in leave_unfilled)
+                + ". Bu yerleri doldurmak için başka bir öğretmenin o yerdeki hariç tutma ayarını gevşetebilirsiniz."
+            )
         unassigned_eligible = [
             name for name in teacher_names
             if any(name in candidates for candidates in slot_candidates) and counts.get(name, 0) == 0
@@ -3262,6 +3318,100 @@ elif main_menu == "⚙️ Okul, Tatil ve Ayarlar":
                 st.rerun()
         else:
             st.info("Henüz tatil günü eklenmedi.")
+
+        st.markdown("---")
+        st.subheader("🩺 Öğretmen İzin / Rapor Günleri")
+        st.caption("Seçilen öğretmene yalnızca girdiğiniz tarihte nöbet verilmez; diğer günlerde normal şekilde nöbet alabilir.")
+        if "_leave_msg" in st.session_state:
+            st.success(st.session_state.pop("_leave_msg"))
+
+        leave_teacher_names = sorted(
+            [str(t.get("Ad Soyad", "")).strip() for t in st.session_state.teachers_dict_list if str(t.get("Ad Soyad", "")).strip()],
+            key=lambda n: turkish_upper(n),
+        )
+        lv_col1, lv_col2, lv_col3 = st.columns([3, 3, 2])
+        with lv_col1:
+            leave_teacher = st.selectbox("Öğretmen", leave_teacher_names, index=None,
+                                         placeholder="Öğretmen seçin", key="leave_teacher_select")
+        with lv_col2:
+            leave_dates = st.date_input("İzinli/raporlu olduğu tarih (birden fazla gün için aralık seçin)",
+                                        value=None, key="leave_date_picker", format="DD.MM.YYYY")
+        with lv_col3:
+            leave_type = st.selectbox("Durum", ["İzinli", "Raporlu"], key="leave_type_select")
+
+        def add_teacher_leave():
+            teacher = st.session_state.get("leave_teacher_select")
+            picked = st.session_state.get("leave_date_picker")
+            if not teacher:
+                st.session_state["_leave_msg_warn"] = "Önce bir öğretmen seçin."
+                return
+            if picked is None:
+                st.session_state["_leave_msg_warn"] = "Önce takvimden bir tarih seçin."
+                return
+            if isinstance(picked, (list, tuple)):
+                picked = [d for d in picked if d is not None]
+                if not picked:
+                    st.session_state["_leave_msg_warn"] = "Önce takvimden bir tarih seçin."
+                    return
+                first_day, last_day = picked[0], picked[-1]
+            else:
+                first_day = last_day = picked
+            days = [first_day + datetime.timedelta(days=i) for i in range((last_day - first_day).days + 1)]
+            week_days = [d for d in days if d.weekday() < 5]  # hafta sonu nöbet yok
+            if not week_days:
+                st.session_state["_leave_msg_warn"] = "Seçilen tarihler hafta sonuna denk geliyor; nöbet olmadığı için kaydedilmedi."
+                return
+            new_rows = pd.DataFrame(
+                [{"Öğretmen": teacher, "Tarih": d, "Tür": st.session_state.get("leave_type_select", "İzinli")} for d in week_days]
+            )
+            st.session_state.teacher_leaves = normalized_leaves(
+                pd.concat([st.session_state.teacher_leaves, new_rows], ignore_index=True)
+            )
+            save_app_data()
+            msg = f"✅ {teacher} için {', '.join(d.strftime('%d.%m.%Y') for d in week_days)} tarihine nöbet verilmeyecek."
+            # Bu tarihlerde zaten kayıtlı bir nöbeti varsa uyar
+            hist = st.session_state.history
+            if hist is not None and not hist.empty and "Tarih" in hist.columns:
+                hist_dates = pd.to_datetime(hist["Tarih"], errors="coerce").dt.date
+                clash = hist[(hist["Öğretmen"].astype(str).str.strip().str.casefold() == teacher.casefold()) & hist_dates.isin(week_days)]
+                if not clash.empty:
+                    clash_text = ", ".join(sorted({pd.to_datetime(d).strftime("%d.%m.%Y") for d in clash["Tarih"]}))
+                    msg += (f" ⚠️ Ancak oluşturulmuş çizelgede bu öğretmenin {clash_text} tarihinde nöbeti var; "
+                            "yeni ayarın geçerli olması için o haftanın çizelgesini yeniden oluşturun veya önizlemeden adı değiştirin.")
+            st.session_state["_leave_msg"] = msg
+            st.session_state.pop("leave_date_picker", None)
+
+        st.button("➕ İzin / rapor gününü kaydet", key="leave_add", type="primary", on_click=add_teacher_leave)
+        if "_leave_msg_warn" in st.session_state:
+            st.warning(st.session_state.pop("_leave_msg_warn"))
+
+        leaves_view = normalized_leaves(st.session_state.teacher_leaves)
+        if not leaves_view.empty:
+            show_view = leaves_view.copy()
+            show_view["Gün"] = show_view["Tarih"].map(lambda d: WEEKDAYS[d.weekday()] if d.weekday() < 5 else "")
+            st.dataframe(
+                show_view[["Öğretmen", "Tarih", "Gün", "Tür"]],
+                use_container_width=True, hide_index=True,
+                column_config={"Tarih": st.column_config.DateColumn("Tarih", format="DD.MM.YYYY")},
+            )
+            leave_labels = {
+                f"{row['Öğretmen']} · {row['Tarih'].strftime('%d.%m.%Y')} · {row['Tür']}": (row["Öğretmen"], row["Tarih"])
+                for _, row in leaves_view.iterrows()
+            }
+            leave_to_delete = st.multiselect("Silinecek kayıtlar", list(leave_labels), key="leave_delete_select")
+
+            def delete_teacher_leaves():
+                chosen = {leave_labels[label] for label in st.session_state.get("leave_delete_select", []) if label in leave_labels}
+                current = normalized_leaves(st.session_state.teacher_leaves)
+                keep = [(r["Öğretmen"], r["Tarih"]) not in chosen for _, r in current.iterrows()]
+                st.session_state.teacher_leaves = current[keep].reset_index(drop=True)
+                save_app_data()
+                st.session_state["_leave_msg"] = f"🗑️ {len(chosen)} izin/rapor kaydı silindi."
+                st.session_state["leave_delete_select"] = []
+
+            st.button("🗑️ Seçili kayıtları sil", key="leave_delete", disabled=not leave_to_delete, on_click=delete_teacher_leaves)
+        else:
+            st.info("Henüz izin/rapor kaydı eklenmedi.")
 
         st.markdown("---")
         st.subheader("Müdür Yardımcıları Listesi")
