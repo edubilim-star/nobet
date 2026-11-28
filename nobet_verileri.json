@@ -5183,15 +5183,6 @@
     {
       "Tarih/Hafta": "23-27 KASIM NÖBET ",
       "Tarih": null,
-      "Gün": "PAZARTESİ",
-      "Bölüm/Yer": "MÜDÜR YRD",
-      "Öğretmen": "AYŞENUR AKBOĞA",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "23-27 KASIM NÖBET ",
-      "Tarih": null,
       "Gün": "SALI",
       "Bölüm/Yer": "BAHÇE",
       "Öğretmen": "EMEL KAYABAŞI",
@@ -5259,15 +5250,6 @@
       "Bölüm/Yer": "EK BİNA 2.KAT",
       "Öğretmen": "ÖZGÜR ESER",
       "Çift Nöbetçi mi": false,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "23-27 KASIM NÖBET ",
-      "Tarih": null,
-      "Gün": "SALI",
-      "Bölüm/Yer": "MÜDÜR YRD",
-      "Öğretmen": "AYŞENUR AKBOĞA",
-      "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
     {
@@ -5354,15 +5336,6 @@
     {
       "Tarih/Hafta": "23-27 KASIM NÖBET ",
       "Tarih": null,
-      "Gün": "ÇARŞAMBA",
-      "Bölüm/Yer": "MÜDÜR YRD",
-      "Öğretmen": "AYŞENUR AKBOĞA",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "23-27 KASIM NÖBET ",
-      "Tarih": null,
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "BAHÇE",
       "Öğretmen": "BEYZA NUR ÇAĞLAR SEZGİN",
@@ -5429,15 +5402,6 @@
       "Gün": "PERŞEMBE",
       "Bölüm/Yer": "EK BİNA 2.KAT",
       "Öğretmen": "EMEL KAYABAŞI",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "23-27 KASIM NÖBET ",
-      "Tarih": null,
-      "Gün": "PERŞEMBE",
-      "Bölüm/Yer": "MÜDÜR YRD",
-      "Öğretmen": "AYŞENUR AKBOĞA",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     },
@@ -5519,15 +5483,6 @@
       "Gün": "CUMA",
       "Bölüm/Yer": "EK BİNA 2.KAT",
       "Öğretmen": "KÜBRA BIYIKOĞLU",
-      "Çift Nöbetçi mi": true,
-      "Kaynak": "Eski Liste"
-    },
-    {
-      "Tarih/Hafta": "23-27 KASIM NÖBET ",
-      "Tarih": null,
-      "Gün": "CUMA",
-      "Bölüm/Yer": "MÜDÜR YRD",
-      "Öğretmen": "AYŞENUR AKBOĞA",
       "Çift Nöbetçi mi": true,
       "Kaynak": "Eski Liste"
     }
