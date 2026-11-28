@@ -1699,6 +1699,95 @@ def generate_teacher_restrictions_excel(teachers_list, locations_list, group_by_
     output.seek(0)
     return output
 # ================= PDF ÜRETME FONKSİYONU =================
+def build_schedule_preview_html(df, hafta_baslik, my_listesi, start_date, school_name, principal_name,
+                                note_text, holidays_df, locations_df, sections_df, headings):
+    """Excel/PDF çıktısındaki düzenin aynısını ekranda gösteren HTML tablo üretir."""
+    def esc(value):
+        return html.escape(str(value), quote=False).replace("\n", "<br>")
+
+    section_headers = [str(v).strip() for v in sections_df["Excel Başlığı"].tolist() if str(v).strip()]
+    if not section_headers:
+        section_headers = ["BAHÇE", "SINIF VE KORİDORLAR", "ANASINIFI KAPI", "EK BİNA"]
+    location_groups = {}
+    for original_index, row in locations_df.iterrows():
+        location_name = str(row.get("Nöbet Yeri / Bölüm", "")).strip()
+        if not location_name or location_name.casefold() == "nan":
+            continue
+        section = str(row.get("Excel Bölümü", "")).strip()
+        if section not in section_headers:
+            section = guess_excel_section(location_name, section_headers)
+        show_title = row.get("Excel'de Yer Başlığını Göster", True)
+        if pd.isna(show_title):
+            show_title = True
+        location_groups[location_name] = (section, original_index, bool(show_title))
+
+    border = "1px solid #000"
+    th_style = (f"background:#4F81BD;color:#fff;font-weight:700;text-align:center;vertical-align:middle;"
+                f"border:{border};padding:8px 6px;")
+    td_base = f"background:#fff;color:#000;border:{border};padding:8px 10px;vertical-align:middle;font-size:13px;"
+    col_count = 1 + len(section_headers) + 1
+
+    parts = [
+        "<div style='overflow-x:auto;background:#fff;color:#000;border:1px solid #cfcfcf;border-radius:6px;padding:14px;'>",
+        f"<div style='text-align:center;font-weight:700;font-size:17px;color:#000;'>{esc(school_name)}</div>",
+        f"<div style='text-align:center;font-weight:700;font-size:15px;color:#000;margin:2px 0 10px 0;'>{esc(hafta_baslik)} NÖBET ÇİZELGESİ</div>",
+        "<table style='border-collapse:collapse;width:100%;table-layout:fixed;min-width:760px;'>",
+        "<tr>",
+        f"<th style='{th_style}width:130px;'>{esc(headings.get('Gün Başlığı', 'NÖBET GÜNÜ'))}</th>",
+    ]
+    for section_header in section_headers:
+        parts.append(f"<th style='{th_style}'>{esc(section_header)}</th>")
+    parts.append(f"<th style='{th_style}width:150px;'>{esc(headings.get('Müdür Yardımcısı Başlığı', 'MÜDÜR YRD'))}</th></tr>")
+
+    gunler = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA"]
+    for idx, gun in enumerate(gunler):
+        gun_tarihi = start_date + datetime.timedelta(days=idx)
+        tatil_aciklama = ""
+        if holidays_df is not None and not holidays_df.empty and "Tarih" in holidays_df.columns:
+            match_tatil = is_holiday(holidays_df, gun_tarihi)
+            if not match_tatil.empty:
+                tatil_aciklama = match_tatil["Tatil Açıklaması"].values[0]
+        day_cell = (f"<td style='{td_base}text-align:center;font-weight:700;'>{esc(gun)}"
+                    f"<br>({gun_tarihi.strftime('%d.%m.%Y')})</td>")
+        if tatil_aciklama:
+            parts.append(
+                f"<tr style='height:70px;'>{day_cell}"
+                f"<td colspan='{col_count - 1}' style='{td_base}text-align:center;font-weight:700;'>"
+                f"&#42;&#42;&#42; TATİL ({esc(tatil_aciklama)}) &#42;&#42;&#42;</td></tr>"
+            )
+            continue
+        gun_df = df[df["Gün"] == gun]
+        parts.append(f"<tr style='height:70px;'>{day_cell}")
+        for section_header in section_headers:
+            group_locations = [
+                (name, order, show_title) for name, (group, order, show_title) in location_groups.items()
+                if search_normalize(group) == search_normalize(section_header)
+            ]
+            group_locations.sort(key=lambda item: item[1])
+            lines = []
+            for location, _, show_title in group_locations:
+                matches = gun_df[gun_df["Bölüm/Yer"] == location]["Öğretmen"].tolist()
+                names = [str(name).split(" (")[0] for name in matches]
+                if not names:
+                    continue
+                if show_title:
+                    lines.append(f"<b>{esc(location)}:</b> {esc(names[0])}" + "".join(f"<br>{esc(n)}" for n in names[1:]))
+                else:
+                    lines.append("<br>".join(esc(n) for n in names))
+            parts.append(f"<td style='{td_base}text-align:left;'>{'<br>'.join(lines)}</td>")
+        assistants = my_listesi.get(gun, []) if isinstance(my_listesi, dict) else my_listesi
+        parts.append(f"<td style='{td_base}text-align:center;'>{'<br>'.join(esc(n) for n in assistants)}</td></tr>")
+
+    parts.append("</table>")
+    parts.append(f"<div style='font-size:12px;font-style:italic;color:#000;margin-top:12px;'>{esc(note_text)}</div>")
+    parts.append(
+        "<div style='text-align:right;color:#000;margin-top:18px;'>"
+        f"<div style='font-weight:700;'>{esc(principal_name)}</div><div style='font-weight:700;'>OKUL MÜDÜRÜ</div></div>"
+    )
+    parts.append("</div>")
+    return "".join(parts)
+
+
 def create_pdf(df, hafta_baslik, my_listesi, school_name, principal_name, note_text, start_date, holidays_df, locations_df=None):
     pdf_buffer = io.BytesIO()
     doc = SimpleDocTemplate(pdf_buffer, pagesize=landscape(letter), rightMargin=30, leftMargin=30, topMargin=30, bottomMargin=30)
@@ -2636,6 +2725,18 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
                 )
 
 
+            st.markdown(
+                build_schedule_preview_html(
+                    st.session_state.current_schedule, schedule_name_for_export,
+                    current_deputy_assignments, schedule_start_for_export,
+                    st.session_state.school_info["okul_adi"], st.session_state.school_info["mudur_adi"],
+                    st.session_state.school_info["not_metni"], st.session_state.holidays,
+                    st.session_state.locations, st.session_state.excel_sections,
+                    st.session_state.excel_headings,
+                ),
+                unsafe_allow_html=True,
+            )
+
             hist_df = st.session_state.history.copy()
             original_teacher_names = preview_df["Öğretmen"].fillna("").astype(str).tolist()
             preview_name_key = f"schedule_preview_names_{search_normalize(schedule_name_for_export)}"
@@ -2652,6 +2753,39 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
             editor_revision = st.session_state[preview_revision_key]
             editor_key = f"schedule_preview_teacher_editor_{search_normalize(schedule_name_for_export)}_{preview_signature}_{editor_revision}"
             preview_warning_key = f"schedule_preview_teacher_warning_{search_normalize(schedule_name_for_export)}"
+
+            def persist_preview_teacher_edits():
+                widget_state = st.session_state.get(editor_key, {})
+                edited_rows = widget_state.get("edited_rows", {}) if isinstance(widget_state, dict) else {}
+                stored_names = list(st.session_state.get(preview_name_key, original_teacher_names))
+                needs_refresh = False
+                registered = {
+                    str(teacher.get("Ad Soyad", "")).strip().casefold()
+                    for teacher in st.session_state.teachers_dict_list
+                }
+                rejected = []
+                for row_index, changes in edited_rows.items():
+                    if isinstance(changes, dict) and "Öğretmen" in changes:
+                        row_index = int(row_index)
+                        if 0 <= row_index < len(stored_names):
+                            typed_name = str(changes["Öğretmen"] or "").strip()
+                            upper_name = turkish_upper(typed_name)
+                            needs_refresh |= typed_name != upper_name
+                            if (upper_name.casefold() != original_teacher_names[row_index].strip().casefold()
+                                    and upper_name.casefold() not in registered):
+                                rejected.append(upper_name)
+                                stored_names[row_index] = original_teacher_names[row_index]
+                                needs_refresh = True
+                            else:
+                                stored_names[row_index] = upper_name
+                st.session_state[preview_name_key] = stored_names
+                st.session_state[preview_warning_key] = (
+                    "Kayıtlı olmayan öğretmen adı: " + ", ".join(sorted(set(rejected)))
+                    + ". Eski öğretmen adı geri yüklendi."
+                    if rejected else ""
+                )
+                if needs_refresh:
+                    st.session_state[preview_revision_key] += 1
 
             def make_preview_table(teacher_names):
                 edited_assignments = preview_df.copy()
@@ -2676,203 +2810,94 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
                 preferred_columns = ["Tarih", "Gün", "Bölüm/Yer", "Öğretmen", "Toplam Nöbet", "Çift Nöbet", "Çift Nöbet mi"]
                 return display[[column for column in preferred_columns if column in display.columns]]
 
-            # ---- Excel düzeninde, doğrudan düzenlenebilir çizelge ----
-            def _esc(value):
-                return html.escape(str(value), quote=False)
-
-            registered_list = sorted(
-                {str(t.get("Ad Soyad", "")).strip() for t in st.session_state.teachers_dict_list if str(t.get("Ad Soyad", "")).strip()},
-                key=turkish_upper,
-            )
-            sec_headers = [str(v).strip() for v in st.session_state.excel_sections["Excel Başlığı"].tolist() if str(v).strip()]
-            if not sec_headers:
-                sec_headers = ["BAHÇE", "SINIF VE KORİDORLAR", "ANASINIFI KAPI", "EK BİNA"]
-            loc_groups = {}
-            for original_index, loc_row in st.session_state.locations.iterrows():
-                loc_name = str(loc_row.get("Nöbet Yeri / Bölüm", "")).strip()
-                if not loc_name or loc_name.casefold() == "nan":
-                    continue
-                loc_section = str(loc_row.get("Excel Bölümü", "")).strip()
-                if loc_section not in sec_headers:
-                    loc_section = guess_excel_section(loc_name, sec_headers)
-                show_loc_title = loc_row.get("Excel'de Yer Başlığını Göster", True)
-                loc_groups[loc_name] = (loc_section, original_index, True if pd.isna(show_loc_title) else bool(show_loc_title))
-            positions_by_cell = {}
-            for position, (_, schedule_row) in enumerate(preview_df.iterrows()):
-                positions_by_cell.setdefault((str(schedule_row.get("Gün", "")), str(schedule_row.get("Bölüm/Yer", ""))), []).append(position)
-            columns_spec = []
-            for header in sec_headers:
-                section_locs = sorted(
-                    [(n, g[1], g[2]) for n, g in loc_groups.items() if search_normalize(g[0]) == search_normalize(header)],
-                    key=lambda item: item[1],
+            with st.expander("✏️ Öğretmen adlarını düzenle", expanded=bool(st.session_state.get(preview_warning_key))):
+                st.caption("Yukarıdaki çizelge kaydedilmiş hâlidir. Bir kişiyi değiştirmek için adı tabloda düzenleyip onaylayın.")
+                proposed_teacher_names = list(st.session_state[preview_name_key])
+                preview_table = make_preview_table(proposed_teacher_names)
+                if st.session_state.get(preview_warning_key):
+                    st.warning(st.session_state[preview_warning_key])
+                edited_preview = st.data_editor(
+                    preview_table,
+                    use_container_width=True,
+                    hide_index=True,
+                    disabled=[column for column in preview_table.columns if column != "Öğretmen"],
+                    column_config={
+                        "Tarih": st.column_config.DateColumn("Tarih", format="DD.MM.YYYY"),
+                        "Öğretmen": st.column_config.TextColumn("Öğretmen", required=True),
+                        "Toplam Nöbet": st.column_config.NumberColumn("Toplam Nöbet", format="%d"),
+                        "Çift Nöbet": st.column_config.NumberColumn("Çift Nöbet", format="%d"),
+                        "Çift Nöbet mi": st.column_config.CheckboxColumn("Çift Nöbet mi"),
+                    },
+                    key=editor_key,
+                    on_change=persist_preview_teacher_edits,
                 )
-                columns_spec.append((header, [(n, show) for n, _, show in section_locs]))
-            extra_locations = sorted({loc for (_, loc) in positions_by_cell if loc not in loc_groups})
-            if extra_locations:  # yer tablosunda olmayan eski kayıtlar da düzenlenebilsin
-                columns_spec.append(("DİĞER YERLER", [(n, True) for n in extra_locations]))
-
-            gunler_preview = ["PAZARTESİ", "SALI", "ÇARŞAMBA", "PERŞEMBE", "CUMA"]
-            col_widths = [1.3] + [2] * len(columns_spec) + [1.4]
-            edited_teacher_names = list(original_teacher_names)
-
-            st.markdown(
-                f"<div style='text-align:center;font-weight:700;font-size:17px;'>{_esc(st.session_state.school_info['okul_adi'])}</div>"
-                f"<div style='text-align:center;font-weight:700;font-size:15px;margin:2px 0 10px 0;'>{_esc(schedule_name_for_export)} NÖBET ÇİZELGESİ</div>",
-                unsafe_allow_html=True,
-            )
-            header_cols = st.columns(col_widths)
-            header_labels = [st.session_state.excel_headings.get("Gün Başlığı", "NÖBET GÜNÜ")] + [h for h, _ in columns_spec] + [
-                st.session_state.excel_headings.get("Müdür Yardımcısı Başlığı", "MÜDÜR YRD")
-            ]
-            for header_col, label in zip(header_cols, header_labels):
-                header_col.markdown(
-                    f"<div style='background:#4F81BD;color:#fff;font-weight:700;text-align:center;padding:8px 4px;border-radius:3px;'>{_esc(label)}</div>",
-                    unsafe_allow_html=True,
-                )
-
-            for day_index, gun in enumerate(gunler_preview):
-                gun_tarihi = schedule_start_for_export + datetime.timedelta(days=day_index)
-                tatil_aciklama = ""
-                match_tatil = is_holiday(st.session_state.holidays, gun_tarihi)
-                if not match_tatil.empty:
-                    tatil_aciklama = match_tatil["Tatil Açıklaması"].values[0]
-                day_html = (f"<div style='text-align:center;font-weight:700;padding-top:6px;'>{_esc(gun)}"
-                            f"<br>({gun_tarihi.strftime('%d.%m.%Y')})</div>")
-                with st.container(border=True):
-                    if tatil_aciklama:
-                        day_col, holiday_col = st.columns([col_widths[0], sum(col_widths[1:])])
-                        day_col.markdown(day_html, unsafe_allow_html=True)
-                        holiday_col.markdown(
-                            f"<div style='text-align:center;font-weight:700;padding-top:14px;'>&#42;&#42;&#42; TATİL ({_esc(tatil_aciklama)}) &#42;&#42;&#42;</div>",
-                            unsafe_allow_html=True,
-                        )
-                        continue
-                    day_cols = st.columns(col_widths)
-                    day_cols[0].markdown(day_html, unsafe_allow_html=True)
-                    for spec_index, (_, spec_locations) in enumerate(columns_spec):
-                        with day_cols[1 + spec_index]:
-                            for loc_name, show_title in spec_locations:
-                                for position in positions_by_cell.get((gun, loc_name), []):
-                                    current_name = original_teacher_names[position].strip()
-                                    options = list(registered_list)
-                                    match_index = next((i for i, n in enumerate(options) if n.casefold() == current_name.casefold()), None)
-                                    if match_index is None:
-                                        options.insert(0, current_name)
-                                        match_index = 0
-                                    edited_teacher_names[position] = st.selectbox(
-                                        loc_name, options, index=match_index,
-                                        key=f"{preview_name_key}_cell_{position}_{preview_signature}_{editor_revision}",
-                                        label_visibility="visible" if show_title else "collapsed",
-                                    )
-                    deputy_names = current_deputy_assignments.get(gun, []) if isinstance(current_deputy_assignments, dict) else []
-                    day_cols[-1].markdown(
-                        f"<div style='text-align:center;padding-top:6px;'>{'<br>'.join(_esc(n) for n in deputy_names)}</div>",
-                        unsafe_allow_html=True,
-                    )
-
-            st.markdown(
-                f"<div style='font-size:12px;font-style:italic;margin-top:10px;'>{_esc(st.session_state.school_info['not_metni'])}</div>"
-                f"<div style='text-align:right;margin-top:14px;font-weight:700;'>{_esc(st.session_state.school_info['mudur_adi'])}<br>OKUL MÜDÜRÜ</div>",
-                unsafe_allow_html=True,
-            )
-
-            st.session_state[preview_name_key] = edited_teacher_names
-            changed_teacher_rows = [
-                index for index, (old_name, new_name) in enumerate(zip(original_teacher_names, edited_teacher_names))
-                if old_name.strip().casefold() != str(new_name).strip().casefold()
-            ]
-            # Değiştirilen kişi aynı gün başka bir yerde de görünüyorsa uyar
-            day_conflicts = set()
-            for index in changed_teacher_rows:
-                same_day = [
-                    edited_teacher_names[i] for i in range(len(edited_teacher_names))
-                    if str(preview_df.iloc[i].get("Gün", "")) == str(preview_df.iloc[index].get("Gün", ""))
+                edited_teacher_names = [turkish_upper(name) for name in edited_preview["Öğretmen"].fillna("").astype(str).tolist()]
+                st.session_state[preview_name_key] = edited_teacher_names
+                changed_teacher_rows = [
+                    index for index, (old_name, new_name) in enumerate(zip(original_teacher_names, edited_teacher_names))
+                    if old_name.strip().casefold() != new_name.casefold()
                 ]
-                if same_day.count(edited_teacher_names[index]) > 1:
-                    day_conflicts.add(f"{edited_teacher_names[index]} ({preview_df.iloc[index].get('Gün', '')})")
-            if day_conflicts:
-                st.warning("Aynı gün birden fazla yerde görünüyor: " + ", ".join(sorted(day_conflicts)))
-            if st.session_state.get(preview_warning_key):
-                st.warning(st.session_state[preview_warning_key])
-
-            info_col, undo_col, save_col = st.columns([4, 2, 3])
-            with info_col:
-                if changed_teacher_rows:
-                    st.caption(f"✏️ {len(changed_teacher_rows)} hücrede kaydedilmemiş değişiklik var.")
-                else:
-                    st.caption("Bir hücredeki öğretmeni değiştirmek için kutuya tıklayıp yeni adı seçin ya da yazarak arayın.")
-            with undo_col:
-                if st.button("↩️ Geri al", key=f"undo_preview_teacher_names_{search_normalize(schedule_name_for_export)}",
-                             disabled=not changed_teacher_rows, use_container_width=True):
-                    st.session_state[preview_name_key] = list(original_teacher_names)
-                    st.session_state[preview_warning_key] = ""
-                    st.session_state[preview_revision_key] += 1
-                    st.rerun()
-            with save_col:
-                confirm_teacher_changes = st.button(
-                    "💾 Değişiklikleri Kaydet",
-                    key=f"confirm_preview_teacher_names_{search_normalize(schedule_name_for_export)}",
-                    type="primary", disabled=not changed_teacher_rows, use_container_width=True,
-                )
-
-            with st.expander("📊 Nöbet sayıları (toplam / çift nöbet)", expanded=False):
-                preview_table = make_preview_table(edited_teacher_names)
-                st.dataframe(preview_table, use_container_width=True, hide_index=True,
-                             column_config={"Tarih": st.column_config.DateColumn("Tarih", format="DD.MM.YYYY")})
-
-            if confirm_teacher_changes:
-                registered_names = {
-                    str(teacher.get("Ad Soyad", "")).strip().casefold(): str(teacher.get("Ad Soyad", "")).strip()
-                    for teacher in st.session_state.teachers_dict_list
-                }
-                unknown_names = sorted({edited_teacher_names[index] for index in changed_teacher_rows if edited_teacher_names[index].casefold() not in registered_names})
-                if unknown_names:
-                    st.session_state[preview_warning_key] = (
-                        "Kayıtlı olmayan öğretmen adı: " + ", ".join(unknown_names)
-                        + ". Eski öğretmen adı geri yüklendi."
+                confirm_spacer, confirm_button_col = st.columns([5, 2])
+                with confirm_button_col:
+                    confirm_teacher_changes = st.button(
+                        "✅ Öğretmen adı değişikliklerini onayla",
+                        key=f"confirm_preview_teacher_names_{search_normalize(schedule_name_for_export)}",
+                        disabled=not changed_teacher_rows,
+                        use_container_width=True,
                     )
-                    restored_names = list(edited_teacher_names)
-                    for index in changed_teacher_rows:
-                        if restored_names[index].casefold() not in registered_names:
-                            restored_names[index] = original_teacher_names[index]
-                    st.session_state[preview_name_key] = restored_names
-                    st.session_state[preview_revision_key] += 1
-                    st.rerun()
-                else:
-                    updated_schedule = st.session_state.current_schedule.copy()
-                    updated_schedule["Öğretmen"] = [registered_names.get(name.casefold(), name) for name in edited_teacher_names]
-                    updated_weekly_counts = updated_schedule.groupby("Öğretmen").size()
-                    double_names = set(updated_weekly_counts[updated_weekly_counts > 1].index.astype(str))
-                    updated_schedule["Çift Nöbetçi mi"] = updated_schedule["Öğretmen"].astype(str).isin(double_names)
-                    st.session_state.current_schedule = updated_schedule
-                    if schedule_name_for_export in st.session_state.saved_schedules:
-                        st.session_state.saved_schedules[schedule_name_for_export] = updated_schedule.copy()
+                if confirm_teacher_changes:
+                    registered_names = {
+                        str(teacher.get("Ad Soyad", "")).strip().casefold(): str(teacher.get("Ad Soyad", "")).strip()
+                        for teacher in st.session_state.teachers_dict_list
+                    }
+                    unknown_names = sorted({edited_teacher_names[index] for index in changed_teacher_rows if edited_teacher_names[index].casefold() not in registered_names})
+                    if unknown_names:
+                        st.session_state[preview_warning_key] = (
+                            "Kayıtlı olmayan öğretmen adı: " + ", ".join(unknown_names)
+                            + ". Eski öğretmen adı geri yüklendi."
+                        )
+                        restored_names = list(edited_teacher_names)
+                        for index in changed_teacher_rows:
+                            if restored_names[index].casefold() not in registered_names:
+                                restored_names[index] = original_teacher_names[index]
+                        st.session_state[preview_name_key] = restored_names
+                        st.session_state[preview_revision_key] += 1
+                        st.rerun()
+                    else:
+                        updated_schedule = st.session_state.current_schedule.copy()
+                        updated_schedule["Öğretmen"] = [registered_names.get(name.casefold(), name) for name in edited_teacher_names]
+                        updated_weekly_counts = updated_schedule.groupby("Öğretmen").size()
+                        double_names = set(updated_weekly_counts[updated_weekly_counts > 1].index.astype(str))
+                        updated_schedule["Çift Nöbetçi mi"] = updated_schedule["Öğretmen"].astype(str).isin(double_names)
+                        st.session_state.current_schedule = updated_schedule
+                        if schedule_name_for_export in st.session_state.saved_schedules:
+                            st.session_state.saved_schedules[schedule_name_for_export] = updated_schedule.copy()
 
-                    history_week_mask = st.session_state.history["Tarih/Hafta"].astype(str) == schedule_name_for_export
-                    used_history_indexes = set()
-                    for row_index, (_, schedule_row) in enumerate(updated_schedule.iterrows()):
-                        old_name = original_teacher_names[row_index]
-                        row_dates = pd.to_datetime(st.session_state.history["Tarih"], errors="coerce").dt.date
-                        schedule_date = pd.to_datetime(schedule_row.get("Tarih"), errors="coerce")
-                        schedule_date = schedule_date.date() if not pd.isna(schedule_date) else None
-                        matches = st.session_state.history.index[
-                            history_week_mask
-                            & (st.session_state.history["Gün"].astype(str) == str(schedule_row.get("Gün", "")))
-                            & (st.session_state.history["Bölüm/Yer"].astype(str) == str(schedule_row.get("Bölüm/Yer", "")))
-                            & (st.session_state.history["Öğretmen"].astype(str) == old_name)
-                            & (row_dates == schedule_date)
-                        ]
-                        history_index = next((index for index in matches if index not in used_history_indexes), None)
-                        if history_index is not None:
-                            st.session_state.history.at[history_index, "Öğretmen"] = updated_schedule.iloc[row_index]["Öğretmen"]
-                            used_history_indexes.add(history_index)
-                    history_week = st.session_state.history.loc[history_week_mask]
-                    history_week_counts = history_week.groupby("Öğretmen").size()
-                    history_double_names = set(history_week_counts[history_week_counts > 1].index.astype(str))
-                    st.session_state.history.loc[history_week.index, "Çift Nöbetçi mi"] = history_week["Öğretmen"].astype(str).isin(history_double_names).values
-                    save_app_data()
-                    st.toast("✅ Öğretmen adı değişiklikleri kaydedildi, nöbet sayıları güncellendi.")
-                    st.rerun()
+                        history_week_mask = st.session_state.history["Tarih/Hafta"].astype(str) == schedule_name_for_export
+                        used_history_indexes = set()
+                        for row_index, (_, schedule_row) in enumerate(updated_schedule.iterrows()):
+                            old_name = original_teacher_names[row_index]
+                            row_dates = pd.to_datetime(st.session_state.history["Tarih"], errors="coerce").dt.date
+                            schedule_date = pd.to_datetime(schedule_row.get("Tarih"), errors="coerce")
+                            schedule_date = schedule_date.date() if not pd.isna(schedule_date) else None
+                            matches = st.session_state.history.index[
+                                history_week_mask
+                                & (st.session_state.history["Gün"].astype(str) == str(schedule_row.get("Gün", "")))
+                                & (st.session_state.history["Bölüm/Yer"].astype(str) == str(schedule_row.get("Bölüm/Yer", "")))
+                                & (st.session_state.history["Öğretmen"].astype(str) == old_name)
+                                & (row_dates == schedule_date)
+                            ]
+                            history_index = next((index for index in matches if index not in used_history_indexes), None)
+                            if history_index is not None:
+                                st.session_state.history.at[history_index, "Öğretmen"] = updated_schedule.iloc[row_index]["Öğretmen"]
+                                used_history_indexes.add(history_index)
+                        history_week = st.session_state.history.loc[history_week_mask]
+                        history_week_counts = history_week.groupby("Öğretmen").size()
+                        history_double_names = set(history_week_counts[history_week_counts > 1].index.astype(str))
+                        st.session_state.history.loc[history_week.index, "Çift Nöbetçi mi"] = history_week["Öğretmen"].astype(str).isin(history_double_names).values
+                        save_app_data()
+                        st.success("Öğretmen adı değişiklikleri onaylandı ve nöbet sayıları güncellendi.")
+                        st.rerun()
 
 
 
