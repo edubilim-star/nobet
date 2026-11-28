@@ -64,6 +64,55 @@ def current_week_monday():
     return today - datetime.timedelta(days=today.weekday())
 
 
+TURKISH_MONTHS = {
+    "OCAK": 1, "ŞUBAT": 2, "MART": 3, "NİSAN": 4, "MAYIS": 5, "HAZİRAN": 6,
+    "TEMMUZ": 7, "AĞUSTOS": 8, "EYLÜL": 9, "EKİM": 10, "KASIM": 11, "ARALIK": 12,
+}
+
+
+def infer_week_start_from_name(week_name, reference_dates=None):
+    """'12-16 EKİM NÖBET', '30-4 ARALIK', '28 EYLÜL-2 EKİM' gibi hafta adından Pazartesi tarihini çıkarır.
+    Yıl, adında olmadığı için kayıtlı diğer tarihlere en yakın olan (ve Pazartesi'ye denk gelen) yıl seçilir."""
+    import unicodedata
+    text = unicodedata.normalize("NFC", str(week_name)).replace("i", "İ").replace("ı", "I").upper()
+    match = re.search(r"(\d{1,2})\s*([A-ZÇĞİÖŞÜ]+)?\s*-\s*(\d{1,2})\s*([A-ZÇĞİÖŞÜ]+)", text)
+    if not match:
+        return None
+    day1, month1_name, day2, month2_name = match.groups()
+    month2 = TURKISH_MONTHS.get(month2_name)
+    if month2 is None:
+        return None
+    day1, day2 = int(day1), int(day2)
+    if month1_name:
+        month1 = TURKISH_MONTHS.get(month1_name)
+        if month1 is None:
+            return None
+    else:
+        month1 = month2 if day1 <= day2 else (month2 - 1 or 12)  # '30-4 ARALIK' -> 30 Kasım
+    refs = [d for d in (reference_dates or []) if d is not None]
+    if refs:
+        refs = sorted(refs)
+        reference = refs[len(refs) // 2]
+    else:
+        reference = current_week_monday()
+    best = None
+    for year in (reference.year - 1, reference.year, reference.year + 1):
+        try:
+            candidate = datetime.date(year, month1, day1)
+        except ValueError:
+            continue
+        distance = abs((candidate - reference).days)
+        score = (distance > 183, candidate.weekday() != 0, distance)  # önce kayıtlara yakın yıl, sonra Pazartesi
+        if best is None or score < best[0]:
+            best = (score, candidate)
+    if best is None:
+        return None
+    start = best[1]
+    if start.weekday() >= 5:  # hafta sonuna denk gelen başlangıç -> izleyen Pazartesi
+        return start + datetime.timedelta(days=7 - start.weekday())
+    return start - datetime.timedelta(days=start.weekday())
+
+
 def search_normalize(value):
     text = str(value).casefold().replace("ı", "i")
     text = unicodedata.normalize("NFKD", text)
@@ -2115,9 +2164,18 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
                     archive_frames[name] = frame.copy()
         archive_labels = []
         archive_name_by_label = {}
+        archive_reference_dates = []
+        for frame in archive_frames.values():
+            known = pd.to_datetime(frame.get("Tarih", pd.Series(dtype=object)), errors="coerce").dropna()
+            if not known.empty:
+                archive_reference_dates.append(known.min().date())
         for name, frame in archive_frames.items():
             dates = pd.to_datetime(frame.get("Tarih", pd.Series(dtype=object)), errors="coerce").dropna()
             date_value = dates.min() if not dates.empty else pd.NaT
+            if pd.isna(date_value):
+                inferred_start = infer_week_start_from_name(name, archive_reference_dates)
+                if inferred_start is not None:
+                    date_value = pd.Timestamp(inferred_start)
             date_label = date_value.strftime("%d.%m.%Y") if not pd.isna(date_value) else "tarih yok"
             label = f"{date_label} · {name}"
             archive_labels.append((date_value if not pd.isna(date_value) else pd.Timestamp.min, label))
@@ -2605,6 +2663,11 @@ if main_menu == "📅 Nöbet Listesi Oluştur":
                 if not preview_dates.empty:
                     first_date = preview_dates.min().date()
                     schedule_start_for_export = first_date - datetime.timedelta(days=first_date.weekday())
+                else:
+                    # Eski içe aktarılmış listelerde tarih yok: hafta adından çıkar (seçili tarihe düşme).
+                    inferred_start = infer_week_start_from_name(schedule_name_for_export, archive_reference_dates)
+                    if inferred_start is not None:
+                        schedule_start_for_export = inferred_start
             current_deputy_assignments = st.session_state.mudur_yardimcisi_gecmisi.get(schedule_name_for_export, {}).get("assignments", {})
             # 3 BUTON YAN YANA SAĞA YASLI HİZALAMA
             col_spacer, col_excel, col_pdf, col_img = st.columns([3, 1, 1, 1], gap="small")
